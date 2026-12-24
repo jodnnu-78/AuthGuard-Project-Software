@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero dashboard-hero">
+  <div><span class="eyebrow">AUTHGUARD / SECURITY WORKSPACE</span><h1>Dashboard</h1><p>Security activity and learning progress for your account.</p></div>
+  <button class="secondary refresh-dashboard" type="button">Refresh</button>
+</div>
+<div class="dashboard-tabs" role="tablist" aria-label="Dashboard sections">
+  <button type="button" role="tab" aria-selected="true" aria-controls="overview-panel" data-dashboard-tab="overview">◈ &nbsp; Overview</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="activity-panel" data-dashboard-tab="activity">⌁ &nbsp; Activity Feed</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="setup-panel" data-dashboard-tab="setup">⚙ &nbsp; Quick Setup</button>
+</div>
+<section id="overview-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="overview">
+  <div class="notice"><b>Educational workspace active</b><p>Simulations use internal sample data only. URL assessments are local heuristics and never open submitted addresses.</p></div>
+  <div class="stats">{% for n,v,d in [('SUCCESSFUL LOGINS',stats.success,'Recorded for your account'),('FAILED LOGINS',stats.failed,'Authentication events'),('SIMULATIONS',stats.simulations,'Controlled demos run'),('URL CHECKS',stats.checks,'Local assessments')] %}<article class="stat"><span>{{n}}</span><strong>{{v}}</strong><small>{{d}}</small></article>{% endfor %}</div>
+  <div class="chart-grid">
+    <article class="panel chart-panel"><div class="sectionhead"><div><span class="eyebrow">LAST 7 DAYS</span><h2>Security activity timeline</h2></div><span class="tag">Reports</span></div>
+      {% set timeline_max=timeline|map(attribute='count')|max %}
+      <div class="chart-rows" role="img" aria-label="Number of security reports for each of the last seven days">{% for point in timeline %}<div class="chart-row"><span>{{point.date}}</span><progress class="chart-progress" value="{{point.count}}" max="{{timeline_max if timeline_max else 1}}">{{point.count}}</progress><strong>{{point.count}}</strong></div>{% endfor %}</div>
+    </article>
+    <article class="panel chart-panel"><div class="sectionhead"><div><span class="eyebrow">BY MODULE</span><h2>Learning activity</h2></div><span class="tag">All time</span></div>
+      {% set breakdown_max=breakdown|map(attribute='count')|max %}
+      <div class="chart-rows" aria-label="Reports by learning module">{% for item in breakdown %}<div class="chart-row"><span>{{item.label}}</span><progress class="chart-progress" value="{{item.count}}" max="{{breakdown_max if breakdown_max else 1}}">{{item.count}}</progress><strong>{{item.count}}</strong></div>{% endfor %}</div>
+      <p class="muted">Counts are calculated from your saved reports.</p>
+    </article>
+  </div>
+  <div class="sectionhead"><div><span class="eyebrow">RECENT RECORDS</span><h2>Latest security reports</h2></div><a href="{{url_for('reports')}}">View all reports →</a></div>
+  <div class="tablebox"><table><thead><tr><th>ACTIVITY</th><th>RESULT</th><th>SUMMARY</th><th>DATE</th></tr></thead><tbody>{% for r in recent %}<tr><td>{{r.kind|replace('_',' ')|title}}</td><td>{{r.status}}</td><td>{{r.summary}}</td><td>{{r.created_at|localtime('%b %d, %H:%M')}}</td></tr>{% else %}<tr><td colspan="4">No reports yet. Start with a learning module.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section id="activity-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="activity" hidden>
+  <div class="sectionhead"><div><span class="eyebrow">ACCOUNT HISTORY</span><h2>Activity Feed</h2></div></div>
+  <div class="chart-grid">
+    <article class="panel"><h2>Recent reports</h2>{% for r in recent %}<div class="feed-item"><span class="feed-mark"></span><div><strong>{{r.summary}}</strong><p>{{r.kind|replace('_',' ')|title}} · {{r.status}}</p></div><time>{{r.created_at|localtime('%b %d, %H:%M')}}</time></div>{% else %}<p class="muted">Your learning activity will appear here.</p>{% endfor %}<a class="text-link" href="{{url_for('reports')}}">Open security reports →</a></article>
+    <article class="panel"><h2>Authentication events</h2>{% for e in events %}<div class="feed-item"><span class="feed-mark"></span><div><strong>{{e.detail}}</strong><p>{{e.event_type|replace('_',' ')|title}}</p></div><time>{{e.created_at|localtime('%b %d, %H:%M')}}</time></div>{% else %}<p class="muted">No authentication activity recorded yet.</p>{% endfor %}</article>
+  </div>
+</section>
+<section id="setup-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="setup" hidden>
+  <div class="sectionhead"><div><span class="eyebrow">GET STARTED</span><h2>Quick Setup</h2></div></div>
+  <div class="modules">{% for href,icon,title,desc in [(url_for('password'),'◈','Password strength','Check a sample password and review improvement advice.'),(url_for('simulation'),'⌁','Attack simulation','Compare weak, medium, and strong internal samples.'),(url_for('phishing'),'◇','Phishing awareness','Inspect a fictional page and identify warning signs.'),(url_for('url_check'),'◎','URL safety checker','Assess a URL without opening or fetching it.'),(url_for('email_analyzer'),'✉','Email Analyzer','Inspect email clues and analyze included links locally.')] %}<a class="module" href="{{href}}"><span class="icon">{{icon}}</span><h3>{{title}}</h3><p>{{desc}}</p><b>Open module →</b></a>{% endfor %}</div>
+  <div class="notice"><b>Account security</b><p>{% if last %}Last successful login: {{last.created_at|localtime('%b %d, %Y at %H:%M')}}.{% else %}Your account has no recorded successful sign-in yet.{% endif %} Use a unique password and sign out when using a shared computer.</p></div>
+</section>
+{% endblock %}

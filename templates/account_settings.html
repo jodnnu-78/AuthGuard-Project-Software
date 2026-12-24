@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="settings-page">
+  <div class="pagehead"><div><span class="eyebrow">YOUR ACCOUNT</span><h1>Account Settings</h1><p>Manage your profile and keep your account secure.</p></div></div>
+  <section class="panel settings-card" aria-labelledby="profile-title">
+    <div class="settings-card-head"><div><h2 id="profile-title">Profile Information</h2><p>Update the name and email address associated with your account.</p></div></div>
+    <form method="post" action="{{ url_for('update_profile') }}" class="settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username<input name="username" value="{{ user.username }}" minlength="3" maxlength="32" required autocomplete="username"></label>
+      <label>Email address<input name="email" type="email" value="{{ user.email }}" maxlength="254" required autocomplete="email"></label>
+      <button class="primary" type="submit">Save Profile</button>
+    </form>
+  </section>
+  <section class="panel settings-card" aria-labelledby="recovery-title">
+    <div class="settings-card-head"><div><h2 id="recovery-title">Recovery Email</h2><p>Use a separate address to help recover your account.</p></div><span class="status-pill {{ 'verified' if user.recovery_email_verified else 'pending' }}">{{ 'Verified' if user.recovery_email_verified else 'Not verified' }}</span></div>
+    {% if pending_recovery_email %}<p class="settings-note">Verification pending for <strong>{{ pending_recovery_email }}</strong>.</p>{% endif %}
+    {% if not mail_ready %}<p class="settings-note">Email verification is currently unavailable. The site administrator must configure outgoing email.</p>{% endif %}
+    <form method="post" action="{{ url_for('request_recovery_email_verification') }}" class="settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Recovery email<input name="recovery_email" type="email" value="{{ user.recovery_email or pending_recovery_email or '' }}" maxlength="254" placeholder="you@example.com" autocomplete="email" required></label>
+      <button class="secondary" type="submit" {% if not mail_ready %}disabled{% endif %}>Send Verification Link</button>
+    </form>
+  </section>
+  <section class="panel settings-card" aria-labelledby="password-title">
+    <div class="settings-card-head"><div><h2 id="password-title">Change Password</h2><p>Choose a strong password you do not use elsewhere.</p></div></div>
+    <form method="post" action="{{ url_for('change_password') }}" class="settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+      <label>New password<input type="password" name="new_password" autocomplete="new-password" minlength="12" required></label>
+      <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" minlength="12" required></label>
+      <p class="field-hint">At least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p>
+      <button class="primary" type="submit">Update Password</button>
+    </form>
+  </section>
+  <section class="panel settings-card" aria-labelledby="linked-title">
+    <div class="settings-card-head"><div><h2 id="linked-title">Linked Accounts</h2><p>No external accounts are linked. External account connections are not supported in this AuthGuard installation.</p></div></div>
+  </section>
+  <section class="panel settings-card danger-card" aria-labelledby="delete-title">
+    <div class="settings-card-head"><div><h2 id="delete-title">Delete Account</h2><p>Deleting your account is permanent. Your account and associated reports and activity records will be removed.</p></div></div>
+    <form method="post" action="{{ url_for('delete_account') }}" class="settings-form" data-delete-account-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="confirm-delete"><input type="checkbox" name="confirm_delete" value="yes" required> I understand this action is permanent.</label>
+      <label>Confirm with your current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+      <button class="danger-button" type="submit">Delete Account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

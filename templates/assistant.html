@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero"><div><span class="eyebrow">AUTHGUARD / SECURITY LEARNING</span><h1>AI Security Assistant</h1><p>Ask about AuthGuard security concepts or request an explanation of your analysis, simulation, or reports.</p></div><span class="livebadge">READ ONLY</span></div>
+<section class="panel assistant-panel" data-assistant data-endpoint="{{url_for('assistant_chat')}}" data-context="{{context_type}}" data-ref="{{context_ref}}" data-configured="{{'true' if ai_configured else 'false'}}" data-csrf="{{csrf_token()}}">
+  {% if ai_configured %}
+  <div class="notice"><b>AI provider privacy</b><p>{% if config.get('AI_PROVIDER')=='ollama' %}Your messages are sent to the local Ollama server configured on this computer.{% else %}Your messages are sent to the OpenAI provider configured by this server.{% endif %} Email explanations include sanitized findings only; email bodies, full headers, and saved raw email content are excluded. Reports and simulations are scoped to your account. Report-history summaries use up to the 100 most recent records and include the record count and date range. Conversation history stays in this page and is not saved by AuthGuard.</p></div>
+  {% else %}
+  <div class="flash error" role="status"><strong>AI is not configured.</strong> {{ai_configuration_message}} No AI response will be generated until configured.</div>
+  {% endif %}
+  <div class="assistant-context" data-assistant-context>{% if context_type=='email' %}Email analysis explanation{% elif context_type=='simulation' %}Completed simulation explanation{% elif context_type in ('report','reports') %}Security report summary{% else %}General AuthGuard question{% endif %}{% if context_ref %} · Report #{{context_ref}}{% endif %}</div>
+  {% if verified_data is not none %}
+  <section class="assistant-verified" aria-labelledby="assistant-verified-title" data-verified-data>
+    <div class="assistant-verified-heading"><div><span class="eyebrow">AUTHGUARD RECORDS</span><h2 id="assistant-verified-title">Verified Data</h2></div><span class="verified-badge">AUTHORITATIVE</span></div>
+    <p>Generated from your saved AuthGuard records. AI explanations below are educational only and cannot change these results.</p>
+    <pre>{{ verified_data|tojson(indent=2) }}</pre>
+  </section>
+  {% endif %}
+  <div class="assistant-suggestions" aria-label="Suggested questions">
+    <button type="button" class="secondary" data-assistant-suggestion="How does AuthGuard assess password strength?">Password strength</button>
+    <button type="button" class="secondary" data-assistant-suggestion="What should I check before trusting a link?">Suspicious links</button>
+    <button type="button" class="secondary" data-assistant-suggestion="Explain the defensive controls in my results.">Explain my results</button>
+  </div>
+  <div class="assistant-messages" data-assistant-messages aria-live="polite" aria-label="Conversation"></div>
+  <p class="assistant-error" data-assistant-error role="alert" hidden></p>
+  <form class="assistant-form" data-assistant-form>
+    <label for="assistant-message">Your question</label>
+    <textarea id="assistant-message" data-assistant-input maxlength="2000" rows="3" placeholder="Ask a cybersecurity learning question…" {% if not ai_configured %}disabled{% endif %}></textarea>
+    <div class="assistant-controls"><span class="muted">Do not enter passwords or sensitive personal information.</span><div><button class="secondary" type="button" data-assistant-clear>Clear Chat</button><button class="primary" type="submit" data-assistant-send {% if not ai_configured %}disabled{% endif %}>Send</button></div></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero"><div><span class="eyebrow">LEARN & ASSESS / EMAIL SECURITY</span><h1>Email Analyzer</h1><p>Review suspicious email clues and links without opening the message.</p></div><span class="livebadge">LOCAL ANALYSIS</span></div>
+<div class="notice"><b>Privacy and limits</b><p>Email content is analyzed locally and is not sent to an external AI service. The analyzer uses only what you provide. Sender and supplied headers are not authenticated, and a low-risk result cannot prove an email is safe. {{result.model_status if result else 'The explainable local checks work without a trained model.'}}</p></div>
+{% if error %}<div class="flash error" role="alert">{{error}}</div>{% endif %}
+<div class="panel email-panel">
+  <h2>Email details</h2><p>Fill in the fields or paste a complete RFC 5322 email into the body box. Attachments are not accepted or opened.</p>
+  <form method="post" data-email-form>
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    <div class="email-fields">
+      <label>Sender email address<input type="text" name="sender" maxlength="320" autocomplete="off" value="{{fields.sender}}" placeholder="sender@example.com"></label>
+      <label>Reply-To address <span class="muted">(optional)</span><input type="text" name="reply_to" maxlength="320" autocomplete="off" value="{{fields.reply_to}}" placeholder="reply@example.com"></label>
+    </div>
+    <label>Email subject<input type="text" name="subject" maxlength="500" value="{{fields.subject}}" placeholder="Message subject"></label>
+    <label>Email body or pasted complete email<textarea name="body" rows="10" maxlength="8000" placeholder="Paste the message body or raw email here">{{fields.body}}</textarea></label>
+    <label>Optional email headers<textarea name="headers" rows="5" maxlength="3000" placeholder="Paste Received, Authentication-Results, and other headers if available">{{fields.headers}}</textarea></label>
+    <label class="check privacy-check"><input type="checkbox" name="save_email"> Save submitted email text in my private report for later review</label>
+    <p class="muted">Analysis findings are saved to Security Reports. The email text is omitted unless you select this option.</p>
+    <div class="email-actions">
+      <button class="primary" type="submit" data-email-submit>Analyze Email →</button>
+      <a class="primary check-url-link" href="{{url_for('url_check')}}">Check URL →</a>
+      <button class="secondary" type="button" data-clear-email-draft>Clear Draft</button>
+    </div>
+  </form>
+</div>
+
+{% if result %}
+<section class="panel email-result result risk-{{result.risk_class}}" aria-live="polite">
+  <div class="sectionhead"><div><span class="eyebrow">EMAIL RISK ASSESSMENT</span><h2>{{result.classification}}</h2></div><span class="risk-score">{{result.risk_score}} / 100</span></div>
+  <progress class="meter-progress" aria-label="Email risk score" value="{{result.risk_score}}" max="100">{{result.risk_score}} / 100</progress>
+  <p>{{result.score_explanation}}</p>
+  {% if result.model_confidence is not none %}<p><strong>Subject model score:</strong> {{result.model_confidence}}% <span class="muted">Raw uncalibrated classifier score, not a probability or the risk score.</span></p>{% endif %}
+  <p class="muted">{{result.model_status}}</p>
+  <div class="notice"><b>Uncertainty</b><p>{{result.uncertainty}}</p></div>
+  <h3>Detected indicators</h3>
+  {% if result.indicators %}<ul class="email-list">{% for item in result.indicators %}<li><strong>{{item.title}}</strong><span>{{item.explanation}}</span><small>Risk contribution: +{{item.points}}</small></li>{% endfor %}</ul>{% else %}<p>No configured indicators were detected in the supplied content.</p>{% endif %}
+  <h3>Extracted URLs</h3>
+  {% if result.links %}<ul class="email-list">{% for link in result.links %}<li><code>{{link.url}}</code><strong>{{link.risk}} · {{link.score}} / 100</strong>{% for finding in link.findings %}<span>{{finding}}</span>{% endfor %}</li>{% endfor %}</ul>{% else %}<p>No HTTP/HTTPS URLs were extracted.</p>{% endif %}
+  <h3>Recommended actions</h3><ul class="email-list">{% for advice in result.recommendations %}<li><span>{{advice}}</span></li>{% endfor %}</ul>
+  {% if report_id %}<div class="email-actions"><a class="primary" href="{{url_for('assistant',context='email',ref=report_id)}}">Explain with AI →</a></div><p class="muted">Only this report’s structured findings are shared with the configured AI provider; email text and headers are excluded.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

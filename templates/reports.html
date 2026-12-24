@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero"><div><span class="eyebrow">INSIGHTS / ACTIVITY HISTORY</span><h1>Security reports</h1><p>Your recent learning and assessment activity, visible only to you.</p></div><a class="primary" href="{{url_for('assistant',context='reports')}}">AI Summary →</a></div>
+<div class="tablebox reports-table-box"><div class="reports-table-scroll" role="region" aria-label="Security reports table" tabindex="0"><table><thead><tr><th>DATE</th><th>ACTIVITY</th><th>RESULT</th><th>SUMMARY</th><th>DETAILS</th><th>AI</th></tr></thead><tbody>{% for r in reports %}<tr><td>{{r.created_at|localtime('%Y-%m-%d %H:%M')}}</td><td>{{r.kind|replace('_',' ')|title}}</td><td>{{r.status}}</td><td>{{r.summary}}</td><td>{{r.details}}</td><td><a class="text-link" href="{{url_for('assistant',context='report',ref=r.id)}}">Explain →</a></td></tr>{% else %}<tr><td colspan="6">No activity recorded yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{
+  "dataset": {
+    "name": "PhiUSIIL Phishing URL (Website)",
+    "source": "UCI Machine Learning Repository, dataset 967",
+    "citation": "Prasad, A. & Chandra, S. (2024), PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository, dataset 967, DOI 10.1016/j.cose.2023.103545.",
+    "license": "CC BY 4.0",
+    "donated_date": "2024-03-03",
+    "raw_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "cleaning_counts": {
+      "rows_read": 235795,
+      "invalid_url_or_label": 8,
+      "duplicate_url_rows_removed": 425,
+      "conflicting_urls_removed": 0,
+      "usable_rows": 235362
+    },
+    "class_distribution": {
+      "legitimate": 134850,
+      "phishing": 100512
+    }
+  },
+  "split": {
+    "method": "Two-stage StratifiedGroupKFold; approximate registrable domain groups (last two hostname labels)",
+    "random_state": 42,
+    "train_rows": 150631,
+    "validation_rows": 37658,
+    "test_rows": 47073,
+    "test_domains_disjoint_from_train_and_validation": true
+  },
+  "model": {
+    "algorithm": "RandomForestClassifier",
+    "n_estimators": 120,
+    "max_depth": 20,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced_subsample",
+    "feature_count": 26
+  },
+  "decision_threshold": {
+    "phishing_vote_share": 0.08136502637226703,
+    "selection": "maximize validation F2; recall weighted more than precision",
+    "validation_f2": 0.9881388561137677,
+    "validation_precision": 0.9830110582566257
+  },
+  "test_metrics": {
+    "accuracy": 0.9917574830582288,
+    "precision_phishing": 0.985471558729377,
+    "recall_phishing": 0.9953738248022683,
+    "f1_phishing": 0.9903979410017818,
+    "roc_auc": 0.9980206875267198,
+    "pr_auc_average_precision": 0.998539892358315,
+    "confusion_matrix_labels_0_legitimate_1_phishing": [
+      [
+        26675,
+        295
+      ],
+      [
+        93,
+        20010
+      ]
+    ],
+    "classification_report": {
+      "legitimate": {
+        "precision": 0.9965257023311417,
+        "recall": 0.9890619206525769,
+        "f1-score": 0.9927797833935018,
+        "support": 26970.0
+      },
+      "phishing": {
+        "precision": 0.985471558729377,
+        "recall": 0.9953738248022683,
+        "f1-score": 0.9903979410017818,
+        "support": 20103.0
+      },
+      "accuracy": 0.9917574830582288,
+      "macro avg": {
+        "precision": 0.9909986305302594,
+        "recall": 0.9922178727274227,
+        "f1-score": 0.9915888621976419,
+        "support": 47073.0
+      },
+      "weighted avg": {
+        "precision": 0.9918049186796584,
+        "recall": 0.9917574830582288,
+        "f1-score": 0.991762593547927,
+        "support": 47073.0
+      }
+    },
+    "test_class_distribution": {
+      "legitimate": 26970,
+      "phishing": 20103
+    }
+  },
+  "probability_note": "Random-forest vote shares are uncalibrated model scores, not probabilities or confidence.",
+  "limitations": [
+    "Dataset labels and collection practices can be biased; URL-only features cannot see page content or live reputation.",
+    "Collection snapshots age as phishing tactics and domains change.",
+    "Domain grouping approximates registrable domains with the last two hostname labels; public-suffix edge cases remain."
+  ]
+}

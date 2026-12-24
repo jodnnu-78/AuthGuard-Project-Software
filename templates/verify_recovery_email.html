@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="verify-page"><section class="panel verify-card"><span class="eyebrow">ACCOUNT SECURITY</span><h1>Verify Recovery Email</h1>
+  <p data-recovery-verify-status data-verify-error="{{ 'true' if error else 'false' }}" {% if not error %}hidden{% endif %}>{{ error or 'Checking verification link…' }}</p>
+  <form method="post" action="{{ url_for('verify_recovery_email') }}" data-recovery-verify-form hidden>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="token" data-recovery-verify-token>
+    <p>Confirm this address as your AuthGuard recovery email.</p><button class="primary" type="submit">Verify Recovery Email</button>
+  </form>
+  <a class="text-link" href="{{ url_for('account_settings') if session.get('uid') else url_for('login') }}">Return to {{ 'Account Settings' if session.get('uid') else 'Login' }}</a>
+</section></div>
+{% endblock %}

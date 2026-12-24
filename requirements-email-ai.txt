@@ -1,0 +1,4 @@
+# Optional dependencies for the local subject text classifier and training pipeline.
+scikit-learn>=1.4,<2.0
+pandas>=2.1,<4.0
+pyarrow>=14,<25
